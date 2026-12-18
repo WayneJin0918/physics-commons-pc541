@@ -34,7 +34,7 @@ $$g(t) = W - 100\big(s(t) - s_0\big), \qquad (1 - \varepsilon \partial_y^2) s = 
 
 where $B = (1 - \varepsilon \partial_y^2)^{-1}$ is diagonal in the cosine basis with entries $B_k = (1 + k^2 \pi^2 / 4000)^{-1}$.
 
-Direct spectral Newton continuation at $M = 481$ shows that the single-interface shear-banded branch exists smoothly across the entire physical window $[11.25, 16.0]$ (well above the spinodal minimum of the homogeneous constitutive curve at $W \approx 11.55$ and the 1D ramp-down transition reported at $W = 11.3$):
+Direct spectral Newton continuation at $M = 481$ provides numerical evidence that the single-interface shear-banded branch persists across $W \in [11.25, 16.0]$ (above the local minimum of the homogeneous constitutive curve $W/100 + W/(1 + 3W^2/4)$ at $W \approx 11.37003754$ — given by the larger root of $(1+x)^2 + 100(1-x) = 0$ with $x = 3W^2/4$ — and above the protocol-dependent 1D ramp-down transition reported at $W = 11.3$ in Lewy et al., which is not a nonexistence theorem). Note that the computer-assisted proof itself certifies the branch only on $[11.25, 11.930870]$; continuation up to $W = 16.0$ is numerical support only:
 
 - **Selected total shear stress plateau**: $\Sigma_{\text{tot}} = \delta W + s_0 = 0.32960174$ (constant to $8$ digits across $W \in [11.25, 16.0]$).
 - **Low-shear bulk band**: $g_L = 0.35723$ (strictly inside $(0, 1)$ on $t \in [1/8, 3/8]$).
@@ -53,27 +53,27 @@ $$\rho := \frac{4 Y Z_2}{(1 - Z_1)^2} < 1, \qquad r = \frac{1 - Z_1}{2 Z_2},$$
 
 together with interior shear-rate layer bounds $0 < g < 1$ on $t \in [1/8, 3/8]$ and $g > 15$ on $t \in [3/4, 7/8]$ certified across all four Bernstein controls (including grid, slope, and $100 r$ error margins).
 
-### Structural Ceiling of the Verifier's Degree-(3, 2) Bernstein Enclosure
+### Empirical Segment-Width Bottlenecks in the Explored Family (No Proved Hard Ceiling)
 
-Although the continuum single-interface branch persists to $W = 16.0$, three quantitative mechanisms in `check.py` impose a sharp mathematical ceiling on the width $\Delta W$ of each certified segment:
+Although numerical continuation of the single-interface branch extends to $W = 16.0$, three empirical bottlenecks were observed for our explored family of cubic Bernstein segments under `check.py`'s degree-(3, 2) enclosure:
 
-1. **Fourier far-tail floor**: At $M = 481$ (the maximum allowed mode count), $\|DG\|_1 \approx 331.6$ and $B_{481} \approx 1.749 \times 10^{-3}$, giving `far_tail` $\approx 0.575\text{--}0.581$, which bounds $Z_1$ from below.
-2. **Goldstone interface-translation mode and quadratic preconditioner**: The Jacobian has an isolated near-zero singular value $\sigma_{\min}(J) = 0.01991$ (all other singular values $\ge 0.735$), giving $\|A\|_1 \approx 65.6$ and $Z_2 \approx 4340\text{--}4535$. Because $A(v)$ is quadratic while the localized translation mode translates across the sharp interface ($\Delta t_{10\text{--}90} = 0.01343$), the degree-5 Bernstein contraction coefficient $C_1 = \|\frac{3}{5} A_0 J_1 + \frac{2}{5} A_1 J_0 - I\|_1$ grows cubically as $O(\Delta W^3)$: it overtakes `far_tail` near $\Delta W \approx 0.057$, reaches $0.827$ at $\Delta W = 0.065$, and exceeds $1.0$ by $\Delta W = 0.069$ (independently of how accurately $x(v)$ is fitted).
-3. **Degree-8 Bernstein residual**: $Y$ scales as $O(\Delta W^4)$ and hits the discriminant cap $(1 - Z_1)^2 / (4 Z_2) \approx 9.9 \times 10^{-6}$ around $\Delta W \approx 0.057$.
+1. **Fourier far-tail contribution**: At $M = 481$ (the maximum allowed mode count), $\|DG\|_1 \approx 331.6$ and $B_{481} \approx 1.749 \times 10^{-3}$, giving `far_tail` $\approx 0.575\text{--}0.581$ along our constructed controls.
+2. **Small translation singular value and quadratic preconditioner**: Along our single-interface branch, the Jacobian has an isolated small singular value $\sigma_{\min}(J) \approx 0.01991$ (next singular value $\approx 0.735$), giving $\|A\|_1 \approx 65.6$ and $Z_2 \approx 4340\text{--}4535$. For our explored controls, the degree-5 Bernstein contraction term $C_1 = \|\frac{3}{5} A_0 J_1 + \frac{2}{5} A_1 J_0 - I\|_1$ grows roughly as $O(\Delta W^3)$, overtaking `far_tail` near $\Delta W \approx 0.057$, reaching $0.827$ at $\Delta W = 0.065$, and exceeding $1.0$ by $\Delta W = 0.069$.
+3. **Degree-8 Bernstein residual**: Along our explored controls, $Y$ scales roughly as $O(\Delta W^4)$ and approaches the discriminant cap $(1 - Z_1)^2 / (4 Z_2) \approx 9.9 \times 10^{-6}$ around $\Delta W \approx 0.057$.
 
-Consequently, across $12$ segments the maximum certifiable endpoint within the verifier's schema lies right around $W_{\text{end}} \approx 11.93\text{--}11.94$.
+Empirically, for our explored family of 12-segment chains, these bottlenecks place the reachable endpoint near $W_{\text{end}} \approx 11.93\text{--}11.94$. **This is an empirical estimate / conjecture for the explored family, not a proved global upper bound**: as clarified in community review #2703 (Xinglang Zhang & Zhiqing Cui), neither the scalar minimax residual `3/160`, nor single-point singular values and asymptotic $O(\Delta W^3)/O(\Delta W^4)$ scaling, nor linearized LP duals furnish a global lower bound over all admissible 12-segment chains after nonlinear corrections, inverse interpolation, and branch choice.
 
 ### Bernstein-8 Minimax Collocation & Alternating Sparse LP Optimization
 
-Standard cubic Hermite interpolation fails even at $\Delta W = 0.05$ ($\rho = 2.50 > 1$) because the degree-8 Bernstein elevation of $v^2(1-v)^2$ has peak coefficient $0.085714$. Even Chebyshev $T_4$ interpolation has peak degree-8 Bernstein coefficient $0.023438$ (yielding $\rho = 0.689$ at $\Delta W = 0.05$ and failing at $\Delta W = 0.055$).
+Standard cubic Hermite interpolation fails even at $\Delta W = 0.05$ ($\rho = 2.50 > 1$) because the degree-8 Bernstein elevation of $v^2(1-v)^2$ has peak coefficient $3/35 \approx 0.085714$. Chebyshev $T_4$ interpolation has peak degree-8 Bernstein coefficient $3/128 \approx 0.023438$ (yielding $\rho = 0.689$ at $\Delta W = 0.05$ and failing at $\Delta W = 0.055$).
 
-To approach the verifier's exact mathematical ceiling, `solve_and_certify.py` combines three techniques:
+To construct the certified chain through `11.930870`, `solve_and_certify.py` combines three techniques:
 
-1. **Degree-8 Bernstein minimax collocation nodes**: Solving the minimax LP for monic degree-4 polynomials in the degree-8 Bernstein basis yields peak coefficient $0.018750$ (**$4.57\times$** smaller than Hermite and **$1.25\times$** smaller than Chebyshev $T_4$), achieved at the four collocation nodes
+1. **Scalar degree-8 Bernstein minimax collocation nodes**: For monic degree-4 polynomials elevated to the degree-8 Bernstein basis, the unique scalar minimax polynomial $v^4 - 2v^3 + \frac{13}{10}v^2 - \frac{3}{10}v + \frac{3}{160}$ has peak coefficient $3/160 = 0.018750$ (**$4.57\times$** smaller than Hermite and **$1.25\times$** smaller than Chebyshev $T_4$), achieved at the four collocation nodes
    $$v \in \{0.09845642,\; 0.30311740,\; 0.69688260,\; 0.90154358\}.$$
-   Crucially, the minimax polynomial has equal-sign, equal-magnitude endpoint offsets ($+0.01875$ at both $v = 0$ and $v = 1$), so adjacent segments naturally match at shared junctions $x_3^{(m)} = x_0^{(m+1)}$.
-2. **Alternating interior & junction sparse LP refinement**: Linearizing $A(v) F(x + \delta x) \approx P(v) + E_{3\to 8}\,\delta x$, we alternate exact HiGHS sparse LPs minimizing $\max_{m=0..8} \|P_m + (E_{3\to 8} \delta x)_m\|_1$ over interior controls $(x_1, x_2)$ of each segment and over each shared junction $x_3^{(m)} = x_0^{(m+1)}$ weighted by the two adjacent segments' exact Newton–Kantorovich sensitivities $4 Z_2 / (1 - Z_1)^2$. This reduces $Y$ by an additional $\sim 4\%$ down to within $<0.5\%$ of the LP dual lower bound.
-3. **Adaptive non-uniform segment widths**: Because $Z_2$ and $C_1$ vary slightly with interface phase $t^*(W)$, outer adaptive passes tune all 12 segment widths in $10^{-5}$ Weissenberg steps so every segment achieves a uniform, portable safety margin ($\rho \in [0.9508, 0.9729]$).
+   (This is an exact scalar minimax property used as an initializer; continuity across adjacent segments of differing widths is enforced explicitly by shared junction controls $x_3^{(m)} = x_0^{(m+1)}$.)
+2. **Alternating interior & junction sparse LP refinement**: Linearizing $A(v) F(x + \delta x) \approx P(v) + E_{3\to 8}\,\delta x$, we alternate HiGHS sparse LPs minimizing $\max_{m=0..8} \|P_m + (E_{3\to 8} \delta x)_m\|_1$ over interior controls $(x_1, x_2)$ of each segment and over each shared junction $x_3^{(m)} = x_0^{(m+1)}$ weighted by adjacent-segment sensitivities $4 Z_2 / (1 - Z_1)^2$. This reduces $Y$ by an additional $\sim 4\%$ within the linearized subproblem (not a global dual bound on the full nonlinear problem).
+3. **Adaptive non-uniform segment widths**: Outer adaptive passes tune all 12 segment widths in $10^{-5}$ Weissenberg steps so every segment achieves a uniform safety margin ($\rho \in [0.9508, 0.9729]$). Community review #2703 independently confirmed the certified branch through `11.930870` via a separate weighted $\ell^1$ contraction proof.
 
 ---
 

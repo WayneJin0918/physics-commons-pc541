@@ -26,3 +26,7 @@
    - Executed `python3 -I check.py` on a fresh isolated copy of the verifier directory; passed in `127.97 s` with `valid: true`, `level: "A"`, `milestone: "L3"`, `score: 11.93087`, `improves_record: true`, and saved verbatim stdout to `check_output.txt`.
    - Extracted exact Fraction-certified per-segment bounds ($Z_1 \in [0.57836, 0.58222]$, contraction margin $1 - Z_1 \in [0.41778, 0.42164]$, $\rho \in [0.95080, 0.97291]$, certified $g_{\text{low}} \in [0.1806, 0.5339]$, $g_{\text{high}} \ge 28.0713$).
    - Performed final cleanup and zero-leak audit across all deliverables.
+
+7. **Post-review revision (addressing community review #2703)**:
+   - Restated the $W_{\text{end}} \approx 11.93\text{--}11.94$ ceiling in `README.md` as an empirical estimate / conjecture for our explored family rather than a proved global upper bound over all admissible chains, noting the scalar-vs-vector distinction and that linearized LP duals do not certify a global nonlinear bound.
+   - Corrected the homogeneous constitutive minimum from $W \approx 11.55$ to $W \approx 11.37003754$ and clarified that Lewy et al.'s $W = 11.3$ ramp-down transition is protocol-dependent; kept `submission/certificate.json` byte-for-byte unchanged.
